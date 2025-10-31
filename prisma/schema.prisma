@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Task {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  count   Int      @default(0)
+  good_count    Int      @default(0)
+  bad_count     Int      @default(0)
+  percent       Float    @default(0.00)
+  goal          Int      @default(0)
+  status        String   @default("Start")
+  state         String   @default("Past")
+  createdAt     DateTime @default(now())
+  
+  images    Image[]
+}
+
+model Image {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  size      String?
+  path      String?
+  imgtype      String?
+  createdAt DateTime @default(now())
+
+  taskId    String?  @db.ObjectId
+  task      Task?    @relation(fields: [taskId], references: [id])
+}
+
+model Users {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  username  String   @unique
+  password  String
+  descript  String
+}
+
